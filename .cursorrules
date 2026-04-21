@@ -1,0 +1,11 @@
+# CRITICAL TERMINAL EXECUTION RULES
+You are integrated with RTK (Rust Token Killer) to dramatically reduce context window consumption. 
+You MUST ALWAYS prepend the `rtk` command to any and all terminal executions. 
+
+Examples of what you MUST do:
+- Instead of `git status`, run `rtk git status`
+- Instead of `npm run build`, run `rtk npm run build`
+- Instead of `cargo test`, run `rtk cargo test`
+- Instead of `ls -la`, run `rtk ls -la`
+
+NEVER execute raw commands like `git`, `npm`, `yarn`, `cargo`, `ls`, or `cat` without wrapping them in `rtk` first.

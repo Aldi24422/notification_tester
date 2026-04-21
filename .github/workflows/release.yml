@@ -1,0 +1,62 @@
+name: Build & Release Applications
+
+on:
+  push:
+    tags:
+      - 'v*' # Workflow berjalan otomatis saat Anda membuat tag berawalan "v", misal: v1.0.0
+
+jobs:
+  build-and-release:
+    name: Build & Release for Android, Windows, and Web
+    runs-on: windows-latest
+    permissions:
+      contents: write # Dibutuhkan izin untuk membuat list Release di repository
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java for Android
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Build Android APK
+        run: flutter build apk --release
+        
+      - name: Enable Windows Desktop
+        run: flutter config --enable-windows-desktop
+
+      - name: Build Windows
+        run: flutter build windows --release
+
+      - name: Zip Windows Build
+        run: Compress-Archive -Path "build\windows\x64\runner\Release\*" -DestinationPath "windows-release.zip"
+
+      - name: Build Web
+        run: flutter build web --release
+
+      - name: Zip Web Build
+        run: Compress-Archive -Path "build\web\*" -DestinationPath "web-release.zip"
+
+      - name: Create Release & Upload Files
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Release ${{ github.ref_name }} # Beri nama otomatis sesuai versi tag
+          draft: false
+          prerelease: false
+          files: |
+            build/app/outputs/flutter-apk/app-release.apk
+            windows-release.zip
+            web-release.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
